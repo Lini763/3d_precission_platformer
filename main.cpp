@@ -390,5 +390,5 @@ int main() {
     UnloadModel(cubeModel);
     // UnloadTexture(sideTex);
     CloseWindow();
-    return 0;
+    return 1;
 }
