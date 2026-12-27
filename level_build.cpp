@@ -218,7 +218,7 @@ void RebuildMergedWires(Level& level) {
 }
 
 void InitLevel(Level& level) {
-    if (!LoadVoxIntoLevel("level5f.vox", level)) {
+    if (!LoadVoxIntoLevel("level35f.vox", level)) {
         InitFallbackLevel(level);
         return;
     }
