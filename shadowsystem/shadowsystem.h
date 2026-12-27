@@ -1,7 +1,7 @@
 #pragma once
 
-#include "level.h"
-#include "player.h"
+#include "levelsystem/level.h"
+#include "player/player.h"
 
 struct ShadowData {
     float x = 0.0f;

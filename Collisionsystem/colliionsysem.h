@@ -3,11 +3,11 @@
 #include <cstddef>
 #include <vector>
 
-#include "camera.h"
-#include "level.h"
-#include "player.h"
-#include "shadowsystem.h"
-#include "emenysystem.h"
+#include "camera/camera.h"
+#include "levelsystem/level.h"
+#include "player/player.h"
+#include "shadowsystem/shadowsystem.h"
+#include "enemysystem/emenysystem.h"
 
 struct CollisionConfig {
     float activatedCheckpointType = 7.0f;

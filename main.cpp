@@ -1,13 +1,16 @@
 #include "raylib.h"
 #include "raymath.h"
-#include "camera.h"
-#include "level.h"
-#include "player.h"
-#include "Collisionsystem/colliionsysem.h"
-#include "emenysystem.h"
 #include "rlgl.h"
 #include <cstdio>
 #include <vector>
+
+#include "camera/camera.h"
+#include "levelsystem/level.h"
+#include "player/player.h"
+#include "physicsystem/physicsystem.h"
+#include "shadowsystem/shadowsystem.h"
+#include "Collisionsystem/colliionsysem.h"
+#include "enemysystem/emenysystem.h" // or enemysystem/eemysystem.h if not renamed
 
 #define MAX_LIGHTS 4
 

@@ -1,29 +1,6 @@
-=== Compiling Raylib 3D program (./Collisionsystem/extracollisionsystem.cpp ./Collisionsystem/horizontalcollisionsystem.cpp ./Collisionsystem/verticalcollisionsystem.cpp ./camera.cpp ./emenysystem.cpp ./level_build.cpp ./level_draw.cpp ./level_vox.cpp ./main.cpp ./physicsystem.cpp ./player.cpp ./shadowsystem.cpp) in /c/Users/korta/Desktop/3d_precission_platformer ===
-./emenysystem.cpp: In function 'void UpdateEnemies(std::vector<Enemy>&, const Player&, const Level&, float)':
-./emenysystem.cpp:96:16: warning: unused variable 'playerJumped' [-Wunused-variable]
-   96 |     const bool playerJumped = IsKeyPressed(KEY_SPACE);
-      |                ^~~~~~~~~~~~
-./level_vox.cpp: In function 'float {anonymous}::MapVoxelToTileType(Color, unsigned char)':
-./level_vox.cpp:23:25: warning: comparison is always true due to limited range of data type [-Wtype-limits]
-   23 |     if (c.r == 0 && c.g < 256 && c.g > 80 && c.b == 0) {
-      |                     ~~~~^~~~~
-./level_vox.cpp: In function 'bool LoadVoxIntoLevel(const char*, Level&)':
-./level_vox.cpp:214:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
-  214 |         if (gx < minX) minX = gx; if (gx > maxX) maxX = gx;
-      |         ^~
-./level_vox.cpp:214:35: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
-  214 |         if (gx < minX) minX = gx; if (gx > maxX) maxX = gx;
-      |                                   ^~
-./level_vox.cpp:215:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
-  215 |         if (gy < minY) minY = gy; if (gy > maxY) maxY = gy;
-      |         ^~
-./level_vox.cpp:215:35: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
-  215 |         if (gy < minY) minY = gy; if (gy > maxY) maxY = gy;
-      |                                   ^~
-./level_vox.cpp:216:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
-  216 |         if (gz < minZ) minZ = gz; if (gz > maxZ) maxZ = gz;
-      |         ^~
-./level_vox.cpp:216:35: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
-  216 |         if (gz < minZ) minZ = gz; if (gz > maxZ) maxZ = gz;
-      |                                   ^~
-=== Build succeeded! Launching main.exe (log: /c/Users/korta/Desktop/3d_precission_platformer/run.log) ===
+=== Reference & Danger Gate ===
+[1;31m[DANGER] Potential OOB/unsafe pattern: ./levelsystem/level_vox.cpp:218:        if (gx >= 0 && gx < gridSizeX &&[0m
+[1;31m[DANGER] Potential OOB/unsafe pattern: ./levelsystem/level_vox.cpp:219:            gy >= 0 && gy < gridSizeY &&[0m
+[1;31m[DANGER] Potential OOB/unsafe pattern: ./levelsystem/level_vox.cpp:220:            gz >= 0 && gz < gridSizeZ) {[0m
+
+[1;31m[DANGER] COMPILE BLOCKED: Fix dangerous/missing references above before building.[0m

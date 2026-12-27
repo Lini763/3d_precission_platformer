@@ -1,6 +1,7 @@
 #pragma once
 
 #include "raylib.h"
+#include "physicsystem/physicsystem.h"
 #include <cstddef>
 #include <vector>
 

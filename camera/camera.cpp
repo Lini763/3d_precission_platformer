@@ -1,5 +1,5 @@
-#include "camera.h"
-#include "player.h"
+#include "camera/camera.h"
+#include "player/player.h"
 #include "raymath.h"
 
 GameCamera InitGameCamera(const Vector3& targetPos, Vector3& offset, float rotateSpeed) {

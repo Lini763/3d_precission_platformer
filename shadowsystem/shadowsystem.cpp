@@ -1,5 +1,5 @@
-#include "shadowsystem.h"
-#include "colliionsysem.h"
+#include "shadowsystem/shadowsystem.h"
+#include "Collisionsystem/colliionsysem.h"
 
 #include <cmath>
 #include <cstddef>

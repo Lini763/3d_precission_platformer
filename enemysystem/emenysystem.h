@@ -1,8 +1,8 @@
 #pragma once
 
 #include "raylib.h"
-#include "level.h"
-#include "player.h"
+#include "levelsystem/level.h"
+#include "player/player.h"
 #include <vector>
 
 enum class EnemyType {

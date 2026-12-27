@@ -1,4 +1,4 @@
-#include "level.h"
+#include "levelsystem/level.h"
 
 #include <array>
 #include <cstdio>
@@ -141,7 +141,7 @@ bool LoadVoxIntoLevel(const char* path, Level& level) {
     int version = 0;
     file.read(magic, 4);
     file.read(reinterpret_cast<char*>(&version), 4);
-    if (std::strncmp(magic, "VOX ", 4) != 0) {
+    if (!file || std::strncmp(magic, "VOX ", 4) != 0) {
         std::printf("[VOX] Invalid header in: %s\n", path);
         return false;
     }
@@ -159,45 +159,61 @@ bool LoadVoxIntoLevel(const char* path, Level& level) {
         int childrenSize = 0;
 
         file.read(chunkId, 4);
-        if (file.gcount() < 4) break;
+        if (file.gcount() < 4 || !file.good()) break;
         file.read(reinterpret_cast<char*>(&contentSize), 4);
         file.read(reinterpret_cast<char*>(&childrenSize), 4);
+        if (!file.good() || contentSize < 0 || childrenSize < 0) break;
 
         if (std::strncmp(chunkId, "XYZI", 4) == 0 && contentSize >= 4) {
+            const std::streampos chunkStart = file.tellg();
+            if (chunkStart == std::streampos(-1)) break;
+
             unsigned int numVoxels = 0;
             file.read(reinterpret_cast<char*>(&numVoxels), 4);
 
-            const std::streampos chunkStart = file.tellg() - static_cast<std::streamoff>(4);
             const unsigned int maxPossible =
                 static_cast<unsigned int>((contentSize - 4) / static_cast<int>(sizeof(VoxVoxel)));
 
-            if (numVoxels <= maxPossible) {
+            if (file.good() && numVoxels <= maxPossible) {
                 voxels.resize(numVoxels);
                 if (numVoxels > 0) {
                     file.read(reinterpret_cast<char*>(voxels.data()),
                               static_cast<std::streamsize>(numVoxels * sizeof(VoxVoxel)));
+                    if (!file.good()) {
+                        voxels.clear();
+                        file.clear();
+                    }
                 }
             }
+            file.clear();
             file.seekg(chunkStart + static_cast<std::streamoff>(contentSize), std::ios::beg);
+            if (!file.good()) break;
         } else if (std::strncmp(chunkId, "RGBA", 4) == 0 && contentSize >= 256 * 4) {
             const std::streampos chunkStart = file.tellg();
+            if (chunkStart == std::streampos(-1)) break;
+
             std::array<unsigned char, 256 * 4> rawPalette{};
             file.read(reinterpret_cast<char*>(rawPalette.data()),
                       static_cast<std::streamsize>(rawPalette.size()));
 
-            for (int i = 0; i < 255; ++i) {
-                const size_t offset = static_cast<size_t>(i) * 4;
-                unsigned char a = rawPalette[offset + 3];
-                palette[i + 1] = {
-                    rawPalette[offset + 0],
-                    rawPalette[offset + 1],
-                    rawPalette[offset + 2],
-                    a == 0 ? static_cast<unsigned char>(255) : a
-                };
+            if (file.good()) {
+                for (int i = 0; i < 255; ++i) {
+                    const size_t offset = static_cast<size_t>(i) * 4;
+                    unsigned char a = rawPalette[offset + 3];
+                    palette[i + 1] = {
+                        rawPalette[offset + 0],
+                        rawPalette[offset + 1],
+                        rawPalette[offset + 2],
+                        a == 0 ? static_cast<unsigned char>(255) : a
+                    };
+                }
             }
+            file.clear();
             file.seekg(chunkStart + static_cast<std::streamoff>(contentSize), std::ios::beg);
+            if (!file.good()) break;
         } else if (contentSize > 0) {
             file.seekg(contentSize, std::ios::cur);
+            if (!file.good()) break;
         }
     }
 

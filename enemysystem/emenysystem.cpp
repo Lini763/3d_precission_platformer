@@ -1,4 +1,6 @@
-#include "emenysystem.h"
+#include "enemysystem/emenysystem.h"
+#include "levelsystem/level.h"
+#include "player/player.h"
 #include <algorithm>
 #include <cmath>
 #include <random>

@@ -1,5 +1,5 @@
-#include "player.h"
-#include "camera.h"
+#include "player/player.h"
+#include "camera/camera.h"
 #include <cmath>
 
 void InitPlayer(Player& player, Camera3D& camera, Vector3& cameraOffset) {

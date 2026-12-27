@@ -52,7 +52,7 @@ INFO: SHADER: [ID 4] Vertex shader compiled successfully
 INFO: SHADER: [ID 5] Fragment shader compiled successfully
 INFO: SHADER: [ID 7] Program shader loaded successfully
 INFO: TEXTURE: Depth texture loaded successfully
-[VOX] path=level35f.vox total=261966 inBounds=261966 boundsX=[0..255] Y=[0..12] Z=[0..255]
+[VOX] Failed to open: level35f.vox
 INFO: FBO: [ID 1] Unloaded framebuffer from VRAM (GPU)
 INFO: SHADER: [ID 6] Unloaded shader program data from VRAM (GPU)
 INFO: SHADER: [ID 7] Unloaded shader program data from VRAM (GPU)
