@@ -1,7 +1,7 @@
 #pragma once
 
-#include "level.h"
-#include "player.h"
+struct Level;
+struct Player;
 
 void ApplySurfaceProperties(Player& player, float tileType);
 void RespawnPlayer(Player& player, const Level& level);

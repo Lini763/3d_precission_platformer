@@ -1,9 +1,8 @@
-#include "colliionsysem.h"
-#include "physicsystem.h"
+#include "Collisionsystem/colliionsysem.h"
+#include "physicsystem/physicsystem.h"
 
 #include <cmath>
 #include <cstddef>
-
 namespace {
 
 inline float ClampFloat(float v, float lo, float hi) {

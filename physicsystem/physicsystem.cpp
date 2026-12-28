@@ -1,5 +1,5 @@
-#include "physicsystem.h"
-#include "colliionsysem.h"
+#include "physicsystem/physicsystem.h"
+#include "Collisionsystem/colliionsysem.h"
 
 #include <cmath>
 #include <cstddef>

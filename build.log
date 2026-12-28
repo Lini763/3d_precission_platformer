@@ -1,6 +1,91 @@
-=== Reference & Danger Gate ===
-[1;31m[DANGER] Potential OOB/unsafe pattern: ./levelsystem/level_vox.cpp:218:        if (gx >= 0 && gx < gridSizeX &&[0m
-[1;31m[DANGER] Potential OOB/unsafe pattern: ./levelsystem/level_vox.cpp:219:            gy >= 0 && gy < gridSizeY &&[0m
-[1;31m[DANGER] Potential OOB/unsafe pattern: ./levelsystem/level_vox.cpp:220:            gz >= 0 && gz < gridSizeZ) {[0m
-
-[1;31m[DANGER] COMPILE BLOCKED: Fix dangerous/missing references above before building.[0m
+./enemysystem/emenysystem.cpp: In function 'void UpdateEnemies(std::vector<Enemy>&, const Player&, const Level&, float)':
+./enemysystem/emenysystem.cpp:98:16: warning: unused variable 'playerJumped' [-Wunused-variable]
+   98 |     const bool playerJumped = IsKeyPressed(KEY_SPACE);
+      |                ^~~~~~~~~~~~
+./levelsystem/level_vox.cpp: In function 'float {anonymous}::MapVoxelToTileType(Color, unsigned char)':
+./levelsystem/level_vox.cpp:23:25: warning: comparison is always true due to limited range of data type [-Wtype-limits]
+   23 |     if (c.r == 0 && c.g < 256 && c.g > 80 && c.b == 0) {
+      |                     ~~~~^~~~~
+./levelsystem/level_vox.cpp: In function 'bool LoadVoxIntoLevel(const char*, Level&)':
+./levelsystem/level_vox.cpp:230:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  230 |         if (gx < minX) minX = gx; if (gx > maxX) maxX = gx;
+      |         ^~
+./levelsystem/level_vox.cpp:230:35: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  230 |         if (gx < minX) minX = gx; if (gx > maxX) maxX = gx;
+      |                                   ^~
+./levelsystem/level_vox.cpp:231:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  231 |         if (gy < minY) minY = gy; if (gy > maxY) maxY = gy;
+      |         ^~
+./levelsystem/level_vox.cpp:231:35: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  231 |         if (gy < minY) minY = gy; if (gy > maxY) maxY = gy;
+      |                                   ^~
+./levelsystem/level_vox.cpp:232:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  232 |         if (gz < minZ) minZ = gz; if (gz > maxZ) maxZ = gz;
+      |         ^~
+./levelsystem/level_vox.cpp:232:35: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  232 |         if (gz < minZ) minZ = gz; if (gz > maxZ) maxZ = gz;
+      |                                   ^~
+WARNING: GLFW: Failed to find selected monitor
+WARNING: GLFW: Failed to find selected monitor
+INFO: Initializing raylib 6.5-dev
+INFO: Platform backend: DESKTOP (GLFW)
+INFO: Supported raylib modules:
+INFO:     > rcore:..... loaded (mandatory)
+INFO:     > rlgl:...... loaded (mandatory)
+INFO:     > rshapes:... loaded (optional)
+INFO:     > rtextures:. loaded (optional)
+INFO:     > rtext:..... loaded (optional)
+INFO:     > rmodels:... loaded (optional)
+INFO:     > raudio:.... loaded (optional)
+INFO: DISPLAY: Device initialized successfully 
+INFO:     > Display size: 2560 x 1440
+INFO:     > Screen size:  2560 x 1440
+INFO:     > Render size:  2560 x 1440
+INFO:     > Viewport offsets: 0, 0
+INFO: GLAD: OpenGL extensions loaded successfully
+INFO: GL: Supported extensions count: 401
+INFO: GL: OpenGL device information:
+INFO:     > Vendor:   NVIDIA Corporation
+INFO:     > Renderer: NVIDIA GeForce RTX 2060/PCIe/SSE2
+INFO:     > Version:  3.3.0 NVIDIA 560.94
+INFO:     > GLSL:     3.30 NVIDIA via Cg compiler
+INFO: GL: VAO extension detected, VAO functions loaded successfully
+INFO: GL: NPOT textures extension detected, full NPOT textures supported
+INFO: GL: DXT compressed textures supported
+INFO: GL: ETC2/EAC compressed textures supported
+INFO: PLATFORM: DESKTOP (GLFW - Win32): Initialized successfully
+INFO: TEXTURE: [ID 1] Texture loaded successfully (1x1 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 1] Default texture loaded successfully
+INFO: SHADER: [ID 1] Vertex shader compiled successfully
+INFO: SHADER: [ID 2] Fragment shader compiled successfully
+INFO: SHADER: [ID 3] Program shader loaded successfully
+INFO: SHADER: [ID 3] Default shader loaded successfully
+INFO: RLGL: Render batch vertex buffers loaded successfully in RAM (CPU)
+INFO: RLGL: Render batch vertex buffers loaded successfully in VRAM (GPU)
+INFO: RLGL: Default OpenGL state initialized successfully
+INFO: TEXTURE: [ID 2] Texture loaded successfully (128x128 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Default font loaded successfully (224 glyphs)
+INFO: SYSTEM: Working Directory: C:\Users\korta\Desktop\3d_precission_platformer
+INFO: TIMER: Target time per frame: 0.256 milliseconds
+INFO: VAO: [ID 2] Mesh uploaded successfully to VRAM (GPU)
+INFO: FILEIO: [shaders/glsl330/shadow.vs] Text file loaded successfully
+INFO: FILEIO: [shaders/glsl330/shadow.fs] Text file loaded successfully
+INFO: SHADER: [ID 4] Vertex shader compiled successfully
+INFO: SHADER: [ID 5] Fragment shader compiled successfully
+INFO: SHADER: [ID 6] Program shader loaded successfully
+INFO: FILEIO: [shaders/glsl330/lighting_shadow.vs] Text file loaded successfully
+INFO: FILEIO: [shaders/glsl330/lighting_shadow.fs] Text file loaded successfully
+INFO: SHADER: [ID 4] Vertex shader compiled successfully
+INFO: SHADER: [ID 5] Fragment shader compiled successfully
+INFO: SHADER: [ID 7] Program shader loaded successfully
+INFO: TEXTURE: Depth texture loaded successfully
+[VOX] path=levels/level35f.vox total=261966 inBounds=261966 boundsX=[0..255] Y=[0..12] Z=[0..255]
+INFO: FBO: [ID 1] Unloaded framebuffer from VRAM (GPU)
+INFO: SHADER: [ID 6] Unloaded shader program data from VRAM (GPU)
+INFO: SHADER: [ID 7] Unloaded shader program data from VRAM (GPU)
+INFO: VAO: [ID 2] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: TEXTURE: [ID 2] Unloaded texture data from VRAM (GPU)
+INFO: SHADER: [ID 3] Default shader unloaded successfully
+INFO: TEXTURE: [ID 1] Default texture unloaded successfully
+INFO: Window closed successfully
