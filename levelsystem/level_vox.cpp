@@ -1,5 +1,6 @@
 #include "levelsystem/level.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstring>
@@ -20,7 +21,7 @@ float MapVoxelToTileType(Color c, unsigned char colorIndex) {
         return 0.0f;
     }
 
-    if (c.r == 0 && c.g < 256 && c.g > 80 && c.b == 0) {
+    if (c.r == 0 && c.g > 80 && c.b == 0) {
         return 1.0f;
     }
 
@@ -105,11 +106,13 @@ void EnsureVoxelCapacity(Level& level) {
 void ClearLevel(Level& level) {
     EnsureVoxelCapacity(level);
     level.mergedWires.clear();
+    level.mergedCylinders.clear();
     level.hiddenColliders.clear();
     level.enemyOnlyColliders.clear();
     level.enemySpawns.clear();
     level.jumperSpawns.clear();
     level.gravityZoneIndices.clear();
+    level.surfaceImages.clear();
 
     for (int x = 0; x < gridSizeX; ++x) {
         for (int y = 0; y < gridSizeY; ++y) {
@@ -199,7 +202,7 @@ bool LoadVoxIntoLevel(const char* path, Level& level) {
             if (file.good()) {
                 for (int i = 0; i < 255; ++i) {
                     const size_t offset = static_cast<size_t>(i) * 4;
-                    unsigned char a = rawPalette[offset + 3];
+                    const unsigned char a = rawPalette[offset + 3];
                     palette[i + 1] = {
                         rawPalette[offset + 0],
                         rawPalette[offset + 1],
@@ -217,6 +220,11 @@ bool LoadVoxIntoLevel(const char* path, Level& level) {
         }
     }
 
+    if (voxels.empty()) {
+        std::printf("[VOX] No voxels read from: %s\n", path);
+        return false;
+    }
+
     int minX = 999999, maxX = -999999;
     int minY = 999999, maxY = -999999;
     int minZ = 999999, maxZ = -999999;
@@ -227,9 +235,12 @@ bool LoadVoxIntoLevel(const char* path, Level& level) {
         const int gy = static_cast<int>(v.z);
         const int gz = static_cast<int>(v.y);
 
-        if (gx < minX) minX = gx; if (gx > maxX) maxX = gx;
-        if (gy < minY) minY = gy; if (gy > maxY) maxY = gy;
-        if (gz < minZ) minZ = gz; if (gz > maxZ) maxZ = gz;
+        minX = std::min(minX, gx);
+        maxX = std::max(maxX, gx);
+        minY = std::min(minY, gy);
+        maxY = std::max(maxY, gy);
+        minZ = std::min(minZ, gz);
+        maxZ = std::max(maxZ, gz);
 
         if (gx >= 0 && gx < gridSizeX &&
             gy >= 0 && gy < gridSizeY &&
@@ -260,5 +271,5 @@ bool LoadVoxIntoLevel(const char* path, Level& level) {
     std::printf("[VOX] path=%s total=%zu inBounds=%d boundsX=[%d..%d] Y=[%d..%d] Z=[%d..%d]\n",
                 path, voxels.size(), inBounds, minX, maxX, minY, maxY, minZ, maxZ);
 
-    return true;
+    return inBounds > 0;
 }

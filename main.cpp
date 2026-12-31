@@ -10,7 +10,8 @@
 #include "physicsystem/physicsystem.h"
 #include "shadowsystem/shadowsystem.h"
 #include "Collisionsystem/colliionsysem.h"
-#include "enemysystem/emenysystem.h" // or enemysystem/eemysystem.h if not renamed
+#include "enemysystem/emenysystem.h"
+#include "2d_surface/2d_surface.h"// or enemysystem/eemysystem.h if not renamed
 
 #define MAX_LIGHTS 4
 
@@ -65,6 +66,7 @@ inline void DestroyShadowMap(ShadowMap& map) {
     if (map.fboId != 0) rlUnloadFramebuffer(map.fboId);
     map = {};
 }
+
 
 inline Light CreateLight(int type, Vector3 position, Vector3 target, Color color, Shader shader) {
     static int lightsCount = 0;
@@ -150,31 +152,34 @@ int main() {
     InitWindow(screenWidth, screenHeight, "Raylib 3D - Voxel Shadow Mapping");
     SetTargetFPS(3900);
 
+    SurfaceSet2D surfaces{};
+    InitSurfaceSet2D(surfaces, "pictures");
+
     Model cubeModel = LoadModelFromMesh(GenMeshCube(1.0f, 1.0f, 1.0f));
     Shader defaultShader = cubeModel.materials[0].shader;
+    Texture2D defaultAlbedo = cubeModel.materials[0].maps[MATERIAL_MAP_ALBEDO].texture;
 
     Shader shadowShader = LoadShader("shaders/glsl330/shadow.vs", "shaders/glsl330/shadow.fs");
     Shader lightingShader = LoadShader("shaders/glsl330/lighting_shadow.vs", "shaders/glsl330/lighting_shadow.fs");
 
     bool hasShadowShaders = IsShaderValid(shadowShader) && IsShaderValid(lightingShader);
-    Shader activeShader = hasShadowShaders ? lightingShader : defaultShader;
 
     int lightVPLoc = -1;
     int shadowMapLoc = -1;
     int noiseScaleLoc = -1;
     int noiseGreenDeltaLoc = -1;
     int noiseEnabledLoc = -1;
-    int shadowMapSlot = 10; // Keep away from texture0 (slot 0)
+    int shadowMapSlot = 10;
 
     float noiseScale = 0.02f;
-    float noiseGreenDelta = 10.0f / 255.0f; // +-10 on an 8-bit green channel
+    float noiseGreenDelta = 10.0f / 255.0f;
     int noiseEnabled = 1;
 
     if (hasShadowShaders) {
         lightingShader.locs[SHADER_LOC_VECTOR_VIEW] = GetShaderLocation(lightingShader, "viewPos");
 
         int ambientLoc = GetShaderLocation(lightingShader, "ambient");
-        float ambient[4] = { 1.5f, 1.5f, 1.5f, 1.0f }; // lighting_shadow.fs divides ambient by 10.0
+        float ambient[4] = { 1.5f, 1.5f, 1.5f, 1.0f };
         if (ambientLoc >= 0) {
             SetShaderValue(lightingShader, ambientLoc, ambient, SHADER_UNIFORM_VEC4);
         }
@@ -206,7 +211,6 @@ int main() {
     float rotateSpeed = 0.03f;
     GameCamera gameCamera = InitGameCamera(Vector3{ 350.0f, 0.0f, 0.0f }, cameraOffset, rotateSpeed);
 
-    // Static storage avoids stack overflow with large Level arrays
     static Level level{};
     InitLevel(level);
 
@@ -217,14 +221,11 @@ int main() {
     InitPlayer(player, gameCamera);
 
     bool showShadowDebug = false;
+    bool useFallbackCubes = !hasShadowShaders;
 
     while (!WindowShouldClose()) {
         float dt = GetFrameTime();
         if (dt > 0.05f) dt = 0.05f;
-
-        if (IsKeyPressed(KEY_F6)) {
-            ReloadEnemies(enemies, level);
-        }
 
         if (IsKeyPressed(KEY_F5)) {
             LoadVoxIntoLevel("level1.vox", level);
@@ -239,6 +240,9 @@ int main() {
                 SetShaderValue(lightingShader, noiseEnabledLoc, &noiseEnabled, SHADER_UNIFORM_INT);
             }
         }
+        if (IsKeyPressed(KEY_F8)) {
+            useFallbackCubes = !useFallbackCubes;
+        }
 
         UpdatePlayer(player, gameCamera, dt);
         ResolvePlayerLevelCollisions(player, level, enemies, dt);
@@ -247,7 +251,6 @@ int main() {
         UpdateGameCamera(gameCamera, player, dt);
         ResolveCameraLevelCollisions(gameCamera, level, dt);
 
-        // Follow player with directional light frustum for crisp voxel shadows
         sunLight.target = player.pos;
         sunLight.position = Vector3Add(player.pos, sunOffset);
 
@@ -258,7 +261,7 @@ int main() {
 
         ShadowData shadow = ComputePlayerShadow(player, level);
 
-        // --- PASS 1: Render level occluders to shadow map (player drop shadow stays in Pass 2) ---
+        // --- PASS 1: Shadow map ---
         if (hasShadowShaders && hasShadowMap) {
             Camera3D lightCam{};
             lightCam.position = sunLight.position;
@@ -286,7 +289,7 @@ int main() {
             rlViewport(0, 0, GetScreenWidth(), GetScreenHeight());
         }
 
-        // --- PASS 2: Main camera render with shadow sampling ---
+        // --- PASS 2: Main camera ---
         if (hasShadowShaders) {
             float cameraPos[3] = { gameCamera.camera.position.x, gameCamera.camera.position.y, gameCamera.camera.position.z };
             if (lightingShader.locs[SHADER_LOC_VECTOR_VIEW] >= 0) {
@@ -307,35 +310,78 @@ int main() {
             UpdateLightValues(lightingShader, sunLight);
         }
 
-        SetModelShader(cubeModel, activeShader);
-
-        BeginDrawing();
+                BeginDrawing();
             ClearBackground(BLACK);
 
             BeginMode3D(gameCamera.camera);
             rlSetClipPlanes(0.2f, 20000.0f);
                 DrawPlayer(player);
 
-                if (hasShadowShaders && hasShadowMap) {
+                // Ensure cubeModel keeps a valid shader & albedo texture before drawing
+                cubeModel.materials[0].maps[MATERIAL_MAP_ALBEDO].texture = defaultAlbedo;
+
+                // Single-color / solid voxel pass (uses defaultShader so 1-color voxels always render)
+                SetModelShader(cubeModel, defaultShader);
+                DrawVoxelCubes(level);
+                rlDrawRenderBatchActive();
+
+                if (!useFallbackCubes && hasShadowShaders && hasShadowMap) {
+                    SetModelShader(cubeModel, lightingShader);
                     rlActiveTextureSlot(shadowMapSlot);
                     rlEnableTexture(shadowMap.depthTexId);
                     if (shadowMapLoc >= 0) {
                         SetShaderValue(lightingShader, shadowMapLoc, &shadowMapSlot, SHADER_UNIFORM_INT);
                     }
-                }
 
-                DrawLevel(level, cubeModel);
-                DrawEnemies(enemies);
-                rlDrawRenderBatchActive();
+                    DrawLevel(level, cubeModel);
+                    rlDrawRenderBatchActive();
 
-                if (hasShadowShaders && hasShadowMap) {
                     rlActiveTextureSlot(shadowMapSlot);
                     rlDisableTexture();
                     rlActiveTextureSlot(0);
+                } else {
+                    DrawFallbackLevelCubes(level, cubeModel, defaultShader);
+                    rlDrawRenderBatchActive();
+                }
+
+                SetModelShader(cubeModel, defaultShader);
+                DrawEnemies(enemies);
+                rlDrawRenderBatchActive();
+
+                // 2D surface overlays (offset slightly / depth-masked so 1-color voxels stay visible)
+                if (surfaces.loaded &&
+                    level.tilemap_type.size() == gridVoxelCount &&
+                    level.cubePositions.size() == gridVoxelCount &&
+                    level.cubeSizes.size() == gridVoxelCount) {
+                    BeginBlendMode(BLEND_ALPHA);
+                    rlDisableDepthMask();
+                    for (int x = 0; x < gridSizeX; ++x) {
+                        for (int y = 0; y < gridSizeY; ++y) {
+                            for (int z = 0; z < gridSizeZ; ++z) {
+                                const std::size_t idx = VoxelIndex(x, y, z);
+                                const float tileType = level.tilemap_type[idx];
+                                if (tileType > 0.0f) {
+                                    DrawSurfaceForTileType(
+                                        surfaces,
+                                        tileType,
+                                        level.cubePositions[idx],
+                                        level.cubeSizes[idx],
+                                        SurfaceKind::Stone,
+                                        1.0f
+                                    );
+                                }
+                            }
+                        }
+                    }
+                    rlDrawRenderBatchActive();
+                    rlEnableDepthMask();
+                    EndBlendMode();
                 }
 
                 BeginBlendMode(BLEND_ALPHA);
+                    rlDisableDepthMask();
                     DrawPlayerShadow(shadow);
+                    rlEnableDepthMask();
                 EndBlendMode();
 
                 DrawGrid(20, 100.0f);
@@ -359,6 +405,7 @@ int main() {
             DrawFPS(10, 36);
             DrawText(TextFormat("Coins: %.0f", player.coins), 10, 62, 20, GOLD);
             DrawText(TextFormat("Enemies: %d", (int)enemies.size()), 10, 88, 20, RAYWHITE);
+            DrawText(TextFormat("Shaders:%d FBO:%d Fallback:%d [F8]", hasShadowShaders, hasShadowMap, useFallbackCubes), 10, 114, 18, RAYWHITE);
         EndDrawing();
     }
 

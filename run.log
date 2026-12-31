@@ -40,6 +40,24 @@ INFO: TEXTURE: [ID 2] Texture loaded successfully (128x128 | GRAY_ALPHA | 1 mipm
 INFO: FONT: Default font loaded successfully (224 glyphs)
 INFO: SYSTEM: Working Directory: C:\Users\korta\Desktop\3d_precission_platformer
 INFO: TIMER: Target time per frame: 0.256 milliseconds
+INFO: FILEIO: [pictures/purple_ice.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (992x1017 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 3] Texture loaded successfully (992x1017 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [pictures/stone.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (524x527 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 4] Texture loaded successfully (524x527 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [pictures/lava.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (512x505 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 5] Texture loaded successfully (512x505 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [pictures/quick.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (323x318 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 6] Texture loaded successfully (323x318 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [pictures/grass.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (311x301 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 7] Texture loaded successfully (311x301 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [pictures/ice.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (202x199 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 8] Texture loaded successfully (202x199 | R8G8B8A8 | 1 mipmaps)
 INFO: VAO: [ID 2] Mesh uploaded successfully to VRAM (GPU)
 INFO: FILEIO: [shaders/glsl330/shadow.vs] Text file loaded successfully
 INFO: FILEIO: [shaders/glsl330/shadow.fs] Text file loaded successfully
@@ -52,7 +70,7 @@ INFO: SHADER: [ID 4] Vertex shader compiled successfully
 INFO: SHADER: [ID 5] Fragment shader compiled successfully
 INFO: SHADER: [ID 7] Program shader loaded successfully
 INFO: TEXTURE: Depth texture loaded successfully
-[VOX] Failed to open: level35f.vox
+[VOX] path=levels/level35f.vox total=261966 inBounds=261966 boundsX=[0..255] Y=[0..12] Z=[0..255]
 INFO: FBO: [ID 1] Unloaded framebuffer from VRAM (GPU)
 INFO: SHADER: [ID 6] Unloaded shader program data from VRAM (GPU)
 INFO: SHADER: [ID 7] Unloaded shader program data from VRAM (GPU)
@@ -62,4 +80,3 @@ INFO: TEXTURE: [ID 2] Unloaded texture data from VRAM (GPU)
 INFO: SHADER: [ID 3] Default shader unloaded successfully
 INFO: TEXTURE: [ID 1] Default texture unloaded successfully
 INFO: Window closed successfully
-=== main.exe exited with code 0 ===

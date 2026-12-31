@@ -13,6 +13,121 @@ bool IsCheckpointType(float tileType) {
     return tileType == 7.0f || tileType == 8.0f;
 }
 
+bool IsFaceOccluder(float tileType) {
+    return tileType > 0.0f && tileType != 21.0f && tileType != 22.0f;
+}
+
+bool HasSolidNeighbor(const Level& level, int x, int y, int z, int dx, int dy, int dz) {
+    const int nx = x + dx;
+    const int ny = y + dy;
+    const int nz = z + dz;
+    if (nx < 0 || nx >= gridSizeX ||
+        ny < 0 || ny >= gridSizeY ||
+        nz < 0 || nz >= gridSizeZ) {
+        return false;
+    }
+    return IsFaceOccluder(level.tilemap_type[VoxelIndex(nx, ny, nz)]);
+}
+
+// Which picture each tile type gets. Returns false for types without one.
+bool SurfaceKindForType(float type, SurfaceKind& kind) {
+    if (type == 1.0f) kind = SurfaceKind::Grass;
+    else if (type == 2.0f) kind = SurfaceKind::Quick;
+    else if (type == 3.0f) kind = SurfaceKind::Ice;
+    else if (type == 4.0f) kind = SurfaceKind::Lava;
+    else if (type == 5.0f) kind = SurfaceKind::PurpleIce;
+    else if (type == 6.0f) kind = SurfaceKind::Stone;
+    else return false;
+    return true;
+}
+
+SurfaceImageInstance MakeSurfaceImage(
+    const Level& level,
+    std::size_t idx,
+    int x,
+    int y,
+    int z,
+    float tileType,
+    SurfaceSide side,
+    float offsetBeyondSurface = 1.0f
+) {
+    const Vector3 pos = level.cubePositions[idx];
+    const Vector3 size = level.cubeSizes[idx];
+
+    SurfaceImageInstance img{};
+    img.voxelIndex = idx;
+    img.gx = x;
+    img.gy = y;
+    img.gz = z;
+    img.tileType = tileType;
+    img.side = side;
+    img.color = level.cubecollors[idx];
+    SurfaceKindForType(tileType, img.surfaceKind);
+    img.size = size;
+    img.position = pos;
+
+    switch (side) {
+        case SurfaceSide::PosY:
+            img.position.y += size.y * 0.5f + offsetBeyondSurface;
+            break;
+        case SurfaceSide::NegY:
+            img.position.y -= size.y * 0.5f + offsetBeyondSurface;
+            break;
+        case SurfaceSide::PosX:
+            img.position.x += size.x * 0.5f + offsetBeyondSurface;
+            break;
+        case SurfaceSide::NegX:
+            img.position.x -= size.x * 0.5f + offsetBeyondSurface;
+            break;
+        case SurfaceSide::PosZ:
+            img.position.z += size.z * 0.5f + offsetBeyondSurface;
+            break;
+        case SurfaceSide::NegZ:
+            img.position.z -= size.z * 0.5f + offsetBeyondSurface;
+            break;
+    }
+
+    return img;
+}
+
+void BuildExposedSurfaceImagesBeforeMerge(Level& level) {
+    level.surfaceImages.clear();
+
+    for (int x = 0; x < gridSizeX; ++x) {
+        for (int y = 0; y < gridSizeY; ++y) {
+            for (int z = 0; z < gridSizeZ; ++z) {
+                const std::size_t idx = VoxelIndex(x, y, z);
+                const float type = level.tilemap_type[idx];
+                SurfaceKind kind;
+                if (!SurfaceKindForType(type, kind)) continue;
+
+                // Unknown colors also load as type 1, so only real green gets grass.
+                const Color c = level.cubecollors[idx];
+                if (type == 1.0f && !(c.r == 0 && c.g > 80 && c.b == 0)) continue;
+
+                if (!HasSolidNeighbor(level, x, y, z,  1,  0,  0)) {
+                    level.surfaceImages.push_back(MakeSurfaceImage(level, idx, x, y, z, type, SurfaceSide::PosX));
+                }
+                if (!HasSolidNeighbor(level, x, y, z, -1,  0,  0)) {
+                    level.surfaceImages.push_back(MakeSurfaceImage(level, idx, x, y, z, type, SurfaceSide::NegX));
+                }
+                if (!HasSolidNeighbor(level, x, y, z,  0,  1,  0)) {
+                    level.surfaceImages.push_back(MakeSurfaceImage(level, idx, x, y, z, type, SurfaceSide::PosY));
+                }
+                if (!HasSolidNeighbor(level, x, y, z,  0, -1,  0)) {
+                    level.surfaceImages.push_back(MakeSurfaceImage(level, idx, x, y, z, type, SurfaceSide::NegY));
+                }
+                if (!HasSolidNeighbor(level, x, y, z,  0,  0,  1)) {
+                    level.surfaceImages.push_back(MakeSurfaceImage(level, idx, x, y, z, type, SurfaceSide::PosZ));
+                }
+                if (!HasSolidNeighbor(level, x, y, z,  0,  0, -1)) {
+                    level.surfaceImages.push_back(MakeSurfaceImage(level, idx, x, y, z, type, SurfaceSide::NegZ));
+                }
+            }
+        }
+    }
+}
+
 MergedBox BuildMergedBox(const Level& level, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Color color) {
     const Vector3& minPos  = level.cubePositions[VoxelIndex(minX, minY, minZ)];
     const Vector3& maxPos  = level.cubePositions[VoxelIndex(maxX, maxY, maxZ)];
@@ -55,11 +170,13 @@ void EnsureVoxelCapacity(Level& level) {
 void ClearLevelForFallback(Level& level) {
     EnsureVoxelCapacity(level);
     level.mergedWires.clear();
+    level.mergedCylinders.clear();
     level.hiddenColliders.clear();
     level.enemyOnlyColliders.clear();
     level.enemySpawns.clear();
     level.jumperSpawns.clear();
     level.gravityZoneIndices.clear();
+    level.surfaceImages.clear();
 
     for (int x = 0; x < gridSizeX; ++x) {
         for (int y = 0; y < gridSizeY; ++y) {
@@ -80,6 +197,23 @@ void ClearLevelForFallback(Level& level) {
 
 void InitFallbackLevel(Level& level) {
     ClearLevelForFallback(level);
+
+    // Build a visible starter floor so fallback mode still renders cubes.
+    const int floorY = 0;
+    const int minX = gridSizeX / 2 - 4;
+    const int maxX = gridSizeX / 2 + 4;
+    const int minZ = gridSizeZ / 2 - 4;
+    const int maxZ = gridSizeZ / 2 + 4;
+
+    for (int x = minX; x <= maxX; ++x) {
+        for (int z = minZ; z <= maxZ; ++z) {
+            if (x < 0 || x >= gridSizeX || z < 0 || z >= gridSizeZ) continue;
+            const std::size_t idx = VoxelIndex(x, floorY, z);
+            level.tilemap_type[idx] = 6.0f;
+            level.cubecollors[idx] = LIGHTGRAY;
+        }
+    }
+
     RebuildMergedWires(level);
 }
 
@@ -93,6 +227,9 @@ void RebuildMergedWires(Level& level) {
     level.enemyOnlyColliders.clear();
     level.enemySpawns.clear();
     level.jumperSpawns.clear();
+
+    // Build single surface image objects before merging, only on sides with no solid neighbor.
+    BuildExposedSurfaceImagesBeforeMerge(level);
 
     std::vector<unsigned char> visited(gridVoxelCount, 0);
 
@@ -219,8 +356,12 @@ void RebuildMergedWires(Level& level) {
 
 void InitLevel(Level& level) {
     if (!LoadVoxIntoLevel("levels/level35f.vox", level)) {
+        TraceLog(LOG_WARNING, "[LEVEL] Failed to load levels/level35f.vox; using fallback floor");
         InitFallbackLevel(level);
         return;
     }
+
     RebuildMergedWires(level);
+    TraceLog(LOG_INFO, "[LEVEL] Loaded mergedWires=%zu surfaceImages=%zu",
+             level.mergedWires.size(), level.surfaceImages.size());
 }
